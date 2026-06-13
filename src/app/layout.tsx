@@ -4,6 +4,7 @@ import "./globals.css";
 import { ApolloWrapper } from "@/services/apollo/ApolloWrapper";
 import { AuthProvider } from "@/services/auth/AuthContext";
 import { AppShell } from "@/components/layout/AppShell";
+import { LiveActivity } from "@/components/live/LiveActivity";
 
 // Oceanic Data Stream: una sola familia humanista (display + cuerpo) y mono
 // para datos/labels técnicos. Sin CDN, vía next/font (self-hosted).
@@ -40,6 +41,8 @@ export default function RootLayout({
       <body className="min-h-full">
         <ApolloWrapper>
           <AuthProvider>
+            {/* Suscripción global: captura eventos en cualquier página. */}
+            <LiveActivity />
             <AppShell>{children}</AppShell>
           </AuthProvider>
         </ApolloWrapper>

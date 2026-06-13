@@ -25,17 +25,22 @@ export default function TiempoRealPage() {
         <div className="space-y-6 lg:col-span-2">
           <LatencyPanel />
           <div className="grid gap-4 sm:grid-cols-3">
-            <StatCard label="Throughput" value="1.2k" sub="req/s" tone="teal" />
             <StatCard
-              label="Active Clients"
-              value="402"
-              sub="sockets abiertos"
+              label="Throughput"
+              value={feed.perMin}
+              sub="eventos/min (60s)"
+              tone="teal"
             />
             <StatCard
-              label="Errors (24h)"
-              value="0.02%"
-              sub="dentro del umbral"
-              tone="amber"
+              label="Eventos recientes"
+              value={feed.total}
+              sub="en el historial (máx 50)"
+            />
+            <StatCard
+              label="Canales activos"
+              value={feed.channels}
+              sub={feed.connected ? "suscripciones abiertas" : "socket caído"}
+              tone={feed.connected ? "leaf" : "coral"}
             />
           </div>
         </div>

@@ -17,7 +17,7 @@ import {
 export function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { logout } = useAuth();
+  const { logout, isAuthenticated } = useAuth();
 
   const handleLogout = () => {
     logout();
@@ -39,8 +39,12 @@ export function Sidebar() {
             AW GraphQL
           </span>
           <span className="eyebrow flex items-center gap-1 !text-[0.6rem]">
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-leaf" />
-            Data Stream Active
+            <span
+              className={`inline-block h-1.5 w-1.5 rounded-full ${
+                isAuthenticated ? "bg-leaf" : "bg-mute"
+              }`}
+            />
+            {isAuthenticated ? "Sesión activa" : "Sin sesión"}
           </span>
         </span>
       </Link>

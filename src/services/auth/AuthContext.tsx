@@ -1,6 +1,7 @@
 "use client";
-import { createContext, useCallback, useMemo, useState } from "react";
+import { createContext, useCallback, useMemo, useSyncExternalStore } from "react";
 import { authService } from "./auth.service";
+import { reconnectSocket } from "../apollo/client";
 
 interface AuthContextValue {
   isAuthenticated: boolean;
@@ -15,18 +16,22 @@ export const AuthContext = createContext<AuthContextValue | null>(null);
  * espejo en estado de React para re-renderizar el AuthGuard al entrar/salir.
  */
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [isAuthenticated, setIsAuthenticated] = useState(
-    authService.isAuthenticated()
+  // Estado de sesión leído directamente del authService (suscribible).
+  // El snapshot de servidor es false → sin mismatch de hidratación.
+  const isAuthenticated = useSyncExternalStore(
+    authService.subscribe,
+    () => authService.isAuthenticated(),
+    () => false
   );
 
   const login = useCallback((token: string) => {
     authService.setToken(token);
-    setIsAuthenticated(true);
+    reconnectSocket(); // reenvía el token por el WS ya abierto
   }, []);
 
   const logout = useCallback(() => {
     authService.clearToken();
-    setIsAuthenticated(false);
+    reconnectSocket(); // cierra la sesión también en el socket
   }, []);
 
   const value = useMemo(

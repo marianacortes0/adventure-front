@@ -10,11 +10,18 @@ export const GET_PRODUCTS = gql`
     $order: [ProductSortInput!]
   ) {
     products(first: $first, after: $after, where: $where, order: $order) {
-      nodes {
-        productID
-        name
-        listPrice
-        category
+      edges {
+        cursor
+        node {
+          productID
+          name
+          listPrice
+          category
+          productNumber
+          color
+          modifiedDate
+          sellEndDate
+        }
       }
       pageInfo {
         hasNextPage

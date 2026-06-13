@@ -1,12 +1,15 @@
 import { fieldClass } from "@/components/ui/Field";
 import { buttonStyle } from "@/components/ui/Button";
 import { IconSearch } from "@/components/ui/icons";
+import { CATEGORIES, type Category } from "@/hooks/useProducts";
 
 interface ProductFiltersProps {
   search: string;
   onSearch: (value: string) => void;
   orderDesc: boolean;
   onToggleOrder: () => void;
+  category: Category | null;
+  onCategory: (value: Category | null) => void;
 }
 
 export function ProductFilters({
@@ -14,6 +17,8 @@ export function ProductFilters({
   onSearch,
   orderDesc,
   onToggleOrder,
+  category,
+  onCategory,
 }: ProductFiltersProps) {
   return (
     <div className="flex flex-wrap items-center gap-3">
@@ -28,6 +33,21 @@ export function ProductFilters({
           className={`${fieldClass} pl-10`}
         />
       </label>
+      <select
+        value={category ?? ""}
+        onChange={(e) =>
+          onCategory(e.target.value ? (e.target.value as Category) : null)
+        }
+        aria-label="Filtrar por categoría"
+        className={`${fieldClass} w-auto`}
+      >
+        <option value="">Todas las categorías</option>
+        {CATEGORIES.map((c) => (
+          <option key={c} value={c}>
+            {c}
+          </option>
+        ))}
+      </select>
       <button
         type="button"
         onClick={onToggleOrder}

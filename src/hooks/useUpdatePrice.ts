@@ -1,6 +1,7 @@
 "use client";
 import { useMutation } from "@apollo/client/react";
 import { UPDATE_PRICE } from "@/services/graphql/mutations.graphql";
+import { auditStore } from "@/services/audit/auditStore";
 import type { Product } from "@/types/api.types";
 
 interface UpdatePriceData {
@@ -22,8 +23,21 @@ export function useUpdatePrice() {
   );
 
   return {
-    updatePrice: (id: number, newPrice: number) =>
-      mutate({ variables: { input: { id, newPrice } } }), // ✔ UpdatePriceInput
+    updatePrice: async (id: number, newPrice: number) => {
+      try {
+        const res = await mutate({ variables: { input: { id, newPrice } } }); // ✔ UpdatePriceInput
+        const typed = res.data?.updatePrice?.errors?.[0]?.message;
+        if (typed) {
+          auditStore.record("updatePrice", "ERROR", `#${id}: ${typed}`);
+        } else if (res.data?.updatePrice?.product) {
+          auditStore.record("updatePrice", "SUCCESS", `#${id} → ${newPrice}`);
+        }
+        return res;
+      } catch (e) {
+        auditStore.recordError("updatePrice", (e as Error).message, `Falló #${id}`);
+        throw e;
+      }
+    },
     loading,
     error: error?.message ?? null, // errores de red / autorización
     typedError: data?.updatePrice?.errors?.[0]?.message ?? null, // ProductNotFoundError

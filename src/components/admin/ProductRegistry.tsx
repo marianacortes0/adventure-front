@@ -1,15 +1,20 @@
+"use client";
+import { useState } from "react";
 import type { Product } from "@/types/api.types";
 import { Card } from "@/components/ui/Card";
 import { buttonStyle } from "@/components/ui/Button";
 import { fieldClass } from "@/components/ui/Field";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { ErrorBanner } from "@/components/ui/ErrorBanner";
+import { useUpdatePrice } from "@/hooks/useUpdatePrice";
+import { useDeleteProduct } from "@/hooks/useDeleteProduct";
 import {
   IconSearch,
   IconExport,
   IconEdit,
   IconTrash,
   IconChip,
+  IconCheck,
 } from "@/components/ui/icons";
 
 interface ProductRegistryProps {
@@ -25,27 +30,30 @@ const currency = new Intl.NumberFormat("es-CO", {
   currency: "USD",
 });
 
-const SYNC = ["2 mins ago", "14 mins ago", "45 mins ago", "1 hr ago", "3 hrs ago"];
+const dateFmt = new Intl.DateTimeFormat("es-CO", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+});
 
-// Metadatos decorativos deterministas (no existen en la API → derivados del ID).
-function schemaId(p: Product): string {
-  const letters = (p.name.replace(/[^A-Za-z]/g, "").slice(0, 2) || "XX").toUpperCase();
-  return `AW-${String(p.productID % 10000).padStart(4, "0")}-${letters}`;
-}
-
-function inventory(p: Product): { label: string; tone: string } {
-  const n = ((p.productID * 37) % 2400) + 8;
-  const label = `${n.toLocaleString("es-CO")} Units`;
-  if (n < 80) return { label, tone: "text-coral bg-coral/12 ring-coral/30" };
-  if (n < 600) return { label, tone: "text-amber bg-amber/12 ring-amber/30" };
-  return { label, tone: "text-leaf bg-leaf/12 ring-leaf/30" };
+// Fecha real de última modificación (campo modifiedDate del SDL).
+function lastModified(p: Product): string {
+  const d = new Date(p.modifiedDate);
+  return Number.isNaN(d.getTime()) ? "—" : dateFmt.format(d);
 }
 
 const TH = "px-4 py-3 font-mono text-[0.65rem] uppercase tracking-wider text-mute";
+const ICON_BTN =
+  "grid h-8 w-8 place-items-center rounded-md text-haze transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
 
 /**
- * "Product Registry" del panel admin. Datos reales (Escenario A) con metadatos
- * decorativos (schema id, inventario, last sync) derivados de forma determinista.
+ * "Product Registry" del panel admin. TODOS los datos son reales del SDL:
+ * nombre, categoría (DataLoader), N° de producto, precio y fecha de modificación.
+ *
+ * Acciones reales contra el backend (Escenario D):
+ *  - Editar → `updatePrice` (la única mutación de edición del SDL: solo el precio).
+ *  - Eliminar → `deleteProduct(id)` con confirmación inline.
+ * Ambas refrescan `GetProducts` y exponen el error tipado (ProductNotFoundError).
  */
 export function ProductRegistry({
   products,
@@ -54,6 +62,61 @@ export function ProductRegistry({
   loading,
   error,
 }: ProductRegistryProps) {
+  const { updatePrice, loading: saving } = useUpdatePrice();
+  const { deleteProduct, loading: deleting } = useDeleteProduct();
+
+  // Una sola fila en edición o en confirmación de borrado a la vez.
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [draftPrice, setDraftPrice] = useState("");
+  const [confirmId, setConfirmId] = useState<number | null>(null);
+  // Error de negocio/validación asociado a una fila concreta.
+  const [rowError, setRowError] = useState<{ id: number; msg: string } | null>(null);
+
+  const reset = () => {
+    setEditingId(null);
+    setConfirmId(null);
+    setDraftPrice("");
+    setRowError(null);
+  };
+
+  const startEdit = (p: Product) => {
+    reset();
+    setEditingId(p.productID);
+    setDraftPrice(String(p.listPrice));
+  };
+
+  const saveEdit = async (p: Product) => {
+    const next = Number(draftPrice);
+    if (!Number.isFinite(next) || next < 0) {
+      setRowError({ id: p.productID, msg: "Precio inválido: debe ser un número ≥ 0." });
+      return;
+    }
+    try {
+      const res = await updatePrice(p.productID, next);
+      const typed = res?.data?.updatePrice?.errors?.[0]?.message;
+      if (typed) {
+        setRowError({ id: p.productID, msg: typed });
+        return;
+      }
+      reset();
+    } catch (e) {
+      setRowError({ id: p.productID, msg: (e as Error).message });
+    }
+  };
+
+  const confirmDelete = async (p: Product) => {
+    try {
+      const { typedError } = await deleteProduct(p.productID);
+      if (typedError) {
+        setRowError({ id: p.productID, msg: typedError });
+        return;
+      }
+      reset();
+    } catch (e) {
+      setRowError({ id: p.productID, msg: (e as Error).message });
+    }
+  };
+
   return (
     <Card className="overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
@@ -97,16 +160,19 @@ export function ProductRegistry({
             <thead>
               <tr className="border-b border-line text-left">
                 <th className={TH}>Product Node</th>
-                <th className={TH}>Schema ID</th>
-                <th className={TH}>Inventory</th>
+                <th className={TH}>N° producto</th>
                 <th className={`${TH} text-right`}>Price (USD)</th>
-                <th className={TH}>Last Sync</th>
+                <th className={TH}>Modificado</th>
                 <th className={`${TH} text-right`}>Actions</th>
               </tr>
             </thead>
             <tbody>
-              {products.map((p, i) => {
-                const inv = inventory(p);
+              {products.map((p) => {
+                const isEditing = editingId === p.productID;
+                const isConfirming = confirmId === p.productID;
+                const busy =
+                  (saving && isEditing) || (deleting && isConfirming);
+                const err = rowError?.id === p.productID ? rowError.msg : null;
                 return (
                   <tr
                     key={p.productID}
@@ -130,38 +196,108 @@ export function ProductRegistry({
                       </div>
                     </td>
                     <td className="px-4 py-3 font-mono text-xs text-haze">
-                      {schemaId(p)}
-                    </td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={`inline-flex rounded-md px-2 py-1 font-mono text-[0.7rem] font-medium ring-1 ring-inset ${inv.tone}`}
-                      >
-                        {inv.label}
-                      </span>
+                      {p.productNumber}
                     </td>
                     <td className="px-4 py-3 text-right font-mono tabular text-ink">
-                      {currency.format(p.listPrice)}
+                      {isEditing ? (
+                        <input
+                          type="number"
+                          min={0}
+                          step="0.01"
+                          autoFocus
+                          value={draftPrice}
+                          disabled={saving}
+                          onChange={(e) => setDraftPrice(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") saveEdit(p);
+                            if (e.key === "Escape") reset();
+                          }}
+                          aria-label={`Nuevo precio de ${p.name}`}
+                          className={`${fieldClass} w-28 py-1.5 text-right`}
+                        />
+                      ) : (
+                        currency.format(p.listPrice)
+                      )}
                     </td>
-                    <td className="px-4 py-3 text-xs text-mute">
-                      {SYNC[i % SYNC.length]}
+                    <td className="px-4 py-3 font-mono text-xs text-mute">
+                      {lastModified(p)}
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-end gap-1">
-                        <button
-                          type="button"
-                          aria-label={`Editar ${p.name}`}
-                          className="grid h-8 w-8 place-items-center rounded-md text-haze transition-colors hover:bg-panel-2 hover:text-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal"
-                        >
-                          <IconEdit className="text-base" />
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={`Eliminar ${p.name}`}
-                          className="grid h-8 w-8 place-items-center rounded-md text-haze transition-colors hover:bg-coral/10 hover:text-coral focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
-                        >
-                          <IconTrash className="text-base" />
-                        </button>
+                        {isEditing ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => saveEdit(p)}
+                              disabled={busy}
+                              aria-label={`Guardar precio de ${p.name}`}
+                              className={`${ICON_BTN} hover:bg-leaf/10 hover:text-leaf focus-visible:ring-teal`}
+                            >
+                              <IconCheck className="text-base" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={reset}
+                              disabled={busy}
+                              aria-label="Cancelar edición"
+                              className={`${ICON_BTN} hover:bg-panel-2 hover:text-ink focus-visible:ring-teal`}
+                            >
+                              <IconClose />
+                            </button>
+                          </>
+                        ) : isConfirming ? (
+                          <>
+                            <span className="mr-1 text-xs text-coral">
+                              ¿Eliminar?
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => confirmDelete(p)}
+                              disabled={busy}
+                              aria-label={`Confirmar eliminación de ${p.name}`}
+                              className={`${ICON_BTN} hover:bg-coral/10 hover:text-coral focus-visible:ring-coral`}
+                            >
+                              <IconTrash className="text-base" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={reset}
+                              disabled={busy}
+                              aria-label="Cancelar eliminación"
+                              className={`${ICON_BTN} hover:bg-panel-2 hover:text-ink focus-visible:ring-teal`}
+                            >
+                              <IconClose />
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => startEdit(p)}
+                              aria-label={`Editar precio de ${p.name}`}
+                              className={`${ICON_BTN} hover:bg-panel-2 hover:text-mint focus-visible:ring-teal`}
+                            >
+                              <IconEdit className="text-base" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                reset();
+                                setConfirmId(p.productID);
+                              }}
+                              aria-label={`Eliminar ${p.name}`}
+                              className={`${ICON_BTN} hover:bg-coral/10 hover:text-coral focus-visible:ring-coral`}
+                            >
+                              <IconTrash className="text-base" />
+                            </button>
+                          </>
+                        )}
                       </div>
+                      {err && (
+                        <p className="mt-1 text-right text-xs text-coral">
+                          {err}
+                        </p>
+                      )}
                     </td>
                   </tr>
                 );
@@ -171,5 +307,25 @@ export function ProductRegistry({
         </div>
       )}
     </Card>
+  );
+}
+
+// Icono "cerrar" local (no existe en el set compartido).
+function IconClose() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      width="1em"
+      height="1em"
+      aria-hidden="true"
+      className="text-base"
+    >
+      <path d="M18 6 6 18M6 6l12 12" />
+    </svg>
   );
 }

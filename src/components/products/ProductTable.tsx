@@ -13,12 +13,12 @@ const currency = new Intl.NumberFormat("es-CO", {
 
 const TH = "px-5 py-3 font-mono text-[0.65rem] uppercase tracking-wider text-mute";
 
-// Indicador de stock decorativo y determinista (no existe en la API).
-function stock(p: Product): { label: string; tone: string } {
-  const low = (p.productID * 13) % 5 === 0;
-  return low
-    ? { label: "Low Stock", tone: "text-amber bg-amber/12 ring-amber/30" }
-    : { label: "In Stock", tone: "text-leaf bg-leaf/12 ring-leaf/30" };
+// Estado REAL derivado de sellEndDate (campo del SDL): si tiene fecha de fin de
+// venta, el producto ya no se comercializa.
+function selling(p: Product): { label: string; tone: string } {
+  return p.sellEndDate
+    ? { label: "Fuera de venta", tone: "text-mute bg-panel-2 ring-line" }
+    : { label: "A la venta", tone: "text-leaf bg-leaf/12 ring-leaf/30" };
 }
 
 /**
@@ -40,7 +40,7 @@ export function ProductTable({ products }: ProductTableProps) {
         <table className="w-full border-collapse text-sm">
           <thead>
             <tr className="border-b border-line text-left">
-              <th className={TH}>ID</th>
+              <th className={TH}>N° producto</th>
               <th className={TH}>Nombre</th>
               <th className={TH}>Categoría</th>
               <th className={TH}>Estado</th>
@@ -49,21 +49,26 @@ export function ProductTable({ products }: ProductTableProps) {
           </thead>
           <tbody>
             {products.map((p) => {
-              const s = stock(p);
+              const s = selling(p);
               return (
                 <tr
                   key={p.productID}
                   className="border-b border-line/60 transition-colors last:border-0 hover:bg-panel-2/60"
                 >
-                  <td className="px-5 py-3.5 font-mono tabular text-mute">
-                    {p.productID}
+                  <td className="px-5 py-3.5 font-mono text-xs text-haze">
+                    {p.productNumber}
                   </td>
                   <td className="px-5 py-3.5">
                     <div className="flex items-center gap-3">
                       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-panel-2 text-base text-mint ring-1 ring-line">
                         <IconBox />
                       </span>
-                      <span className="font-medium text-ink">{p.name}</span>
+                      <div className="min-w-0">
+                        <span className="block font-medium text-ink">{p.name}</span>
+                        {p.color && (
+                          <span className="text-xs text-mute">{p.color}</span>
+                        )}
+                      </div>
                     </div>
                   </td>
                   <td className="px-5 py-3.5">

@@ -5,7 +5,7 @@ interface YearSelectorProps {
   onChange: (year: number) => void;
 }
 
-const YEARS = [2011, 2012, 2013, 2014]; // datos disponibles en AdventureWorks
+const YEARS = [2022, 2023, 2024, 2025]; // años con ventas reales en la base
 
 export function YearSelector({ year, onChange }: YearSelectorProps) {
   return (

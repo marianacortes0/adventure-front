@@ -10,7 +10,7 @@ interface TopCustomersData {
 
 /** Escenario B. Top clientes por año en una sola petición (BFF). */
 export function useTopCustomers() {
-  const [year, setYear] = useState(2013); // AdventureWorks tiene datos 2011–2014
+  const [year, setYear] = useState(2024); // la base tiene ventas en 2022–2025
   const { data, loading, error } = useQuery<TopCustomersData>(TOP_CUSTOMERS, {
     variables: { year, first: 10 },
   });

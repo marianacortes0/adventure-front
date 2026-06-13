@@ -8,6 +8,7 @@ import { useAddProduct } from "@/hooks/useAddProduct";
 import { useUpdatePrice } from "@/hooks/useUpdatePrice";
 import { useProducts } from "@/hooks/useProducts";
 import { useAuth } from "@/hooks/useAuth";
+import { useAuditLog } from "@/services/audit/auditStore";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatCard } from "@/components/ui/StatCard";
 import { Card } from "@/components/ui/Card";
@@ -19,7 +20,12 @@ export default function AdminPage() {
   const add = useAddProduct();
   const price = useUpdatePrice();
   const reg = useProducts();
-  const { logout } = useAuth();
+  const { logout, isAuthenticated } = useAuth();
+  const audit = useAuditLog();
+
+  // Métricas REALES de la sesión, derivadas del log de auditoría.
+  const totalMutations = audit.length;
+  const failed = audit.filter((e) => e.status !== "SUCCESS").length;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -30,8 +36,8 @@ export default function AdminPage() {
             <Badge variant="teal" mono dot>
               Protected_Mutation_Gateway
             </Badge>
-            <Badge variant="amber" mono>
-              JWT: Auth_Valid
+            <Badge variant={isAuthenticated ? "leaf" : "coral"} mono dot>
+              {isAuthenticated ? "JWT: sesión activa" : "JWT: sin sesión"}
             </Badge>
           </>
         }
@@ -46,17 +52,21 @@ export default function AdminPage() {
       {/* Métricas + acciones rápidas */}
       <div className="grid gap-4 lg:grid-cols-3">
         <StatCard
-          label="Active_Queries"
-          value="1,284"
-          sub={<span className="text-leaf">▲ 12.4% vs. última hora</span>}
-          tone="default"
+          label="Mutaciones (sesión)"
+          value={totalMutations}
+          sub="ejecutadas en esta sesión"
+          tone="teal"
           icon={<IconBolt />}
         />
         <StatCard
-          label="Mutation_Errors"
-          value="0.02%"
-          sub="Estable dentro del umbral"
-          tone="amber"
+          label="Fallidas / denegadas"
+          value={failed}
+          sub={
+            totalMutations
+              ? `${Math.round((failed / totalMutations) * 100)}% del total`
+              : "sin mutaciones aún"
+          }
+          tone={failed ? "coral" : "default"}
         />
         <Card className="flex flex-col p-5">
           <span className="eyebrow">Quick_Actions</span>

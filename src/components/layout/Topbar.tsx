@@ -1,17 +1,24 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { NAV_ITEMS, isActive } from "./nav-items";
-import { IconSearch, IconBell } from "@/components/ui/icons";
+import { IconSearch } from "@/components/ui/icons";
 
 /**
  * Barra superior (capa components): wordmark, navegación con subrayado activo,
- * buscador decorativo de "stream", campana y avatar.
+ * buscador funcional (envía al catálogo filtrando por nombre) y avatar.
  */
 export function Topbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const [query, setQuery] = useState("");
+
+  const submitSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = query.trim();
+    router.push(q ? `/productos?q=${encodeURIComponent(q)}` : "/productos");
+  };
 
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center gap-4 border-b border-line bg-deep/80 px-4 backdrop-blur-md sm:px-6">
@@ -44,26 +51,17 @@ export function Topbar() {
       </nav>
 
       <div className="ml-auto flex items-center gap-3">
-        <label className="relative hidden items-center sm:flex">
+        <form onSubmit={submitSearch} className="relative hidden items-center sm:flex" role="search">
           <IconSearch className="pointer-events-none absolute left-3 text-base text-mute" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search data stream…"
-            aria-label="Buscar en el stream"
+            placeholder="Buscar productos…"
+            aria-label="Buscar productos por nombre"
             className="w-44 rounded-full border border-line bg-panel/70 py-2 pl-9 pr-4 text-sm text-ink placeholder:text-mute focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal lg:w-64"
           />
-        </label>
-
-        <button
-          type="button"
-          aria-label="Notificaciones"
-          className="relative grid h-9 w-9 place-items-center rounded-full border border-line text-haze transition-colors hover:bg-panel-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal"
-        >
-          <IconBell className="text-lg" />
-          <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-coral ring-2 ring-deep" />
-        </button>
+        </form>
 
         <span
           aria-hidden="true"

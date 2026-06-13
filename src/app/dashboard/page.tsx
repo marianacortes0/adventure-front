@@ -8,16 +8,12 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { StatCard } from "@/components/ui/StatCard";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
-import { LineChart } from "@/components/ui/LineChart";
 
 const money0 = new Intl.NumberFormat("es-CO", {
   style: "currency",
   currency: "USD",
   maximumFractionDigits: 0,
 });
-
-// Tendencia decorativa (la API entrega un corte por año, no una serie temporal).
-const TREND = [42, 48, 45, 58, 63, 60, 72, 80, 76, 88, 95, 102];
 
 export default function DashboardPage() {
   const d = useTopCustomers();
@@ -81,34 +77,7 @@ export default function DashboardPage() {
         />
       </div>
 
-      {d.loading ? (
-        <LoadingSpinner />
-      ) : (
-        <div className="grid gap-6 lg:grid-cols-3">
-          <div className="lg:col-span-2">
-            <TopCustomersChart customers={d.customers} />
-          </div>
-          <Card className="flex flex-col p-6">
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-lg font-bold text-ink">
-                Tendencia
-              </h2>
-              <Badge variant="leaf" mono>
-                +18%
-              </Badge>
-            </div>
-            <p className="eyebrow mt-1">Ingresos · 12 meses</p>
-            <div className="mt-auto pt-4">
-              <LineChart
-                data={TREND}
-                gradientId="trend-grad"
-                liveDot={false}
-                xLabels={["Ene", "Jun", "Dic"]}
-              />
-            </div>
-          </Card>
-        </div>
-      )}
+      {d.loading ? <LoadingSpinner /> : <TopCustomersChart customers={d.customers} />}
     </div>
   );
 }

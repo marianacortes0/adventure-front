@@ -58,7 +58,7 @@ export default function LoginPage() {
           className="mt-5 flex items-center justify-center gap-2 font-mono text-[0.65rem] uppercase tracking-wider text-mute transition-colors hover:text-haze"
         >
           <IconSupport className="text-sm" />
-          ¿Necesitas un nuevo token? Contactar soporte
+          ¿Problemas para acceder? Contactar soporte
         </a>
 
         <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
@@ -73,7 +73,7 @@ export default function LoginPage() {
       </Card>
 
       <p className="relative z-10 mt-6 font-mono text-[0.6rem] uppercase tracking-[0.2em] text-mute">
-        Environment: Production // Secure Auth Layer
+        Endpoint: {process.env.NEXT_PUBLIC_GRAPHQL_HTTP ?? "no configurado"}
       </p>
     </main>
   );

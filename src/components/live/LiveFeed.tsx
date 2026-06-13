@@ -1,15 +1,8 @@
-import Link from "next/link";
-import type { ReactElement, SVGProps } from "react";
+"use client";
 import type { LiveEvent } from "@/types/api.types";
 import { Card } from "@/components/ui/Card";
-import {
-  IconBox,
-  IconTag,
-  IconLayers,
-  IconDocs,
-  IconUserX,
-  IconHistory,
-} from "@/components/ui/icons";
+import { IconBox, IconTag, IconTrash } from "@/components/ui/icons";
+import { liveStore } from "@/services/live/liveStore";
 
 interface LiveFeedProps {
   events: LiveEvent[];
@@ -20,116 +13,79 @@ const money = new Intl.NumberFormat("es-CO", {
   currency: "USD",
 });
 
-interface Row {
-  Icon: (p: SVGProps<SVGSVGElement>) => ReactElement;
-  tone: string;
-  title: string;
-  meta: string;
-  at: string;
-}
-
-/** Eventos de demostración cuando aún no llega nada por el socket (matchea el mockup). */
-const DEMO: Row[] = [
-  {
-    Icon: IconBox,
-    tone: "text-leaf bg-leaf/12 ring-leaf/30",
-    title: "Product Created: Mountain Bike XR",
-    meta: "User: admin_dev",
-    at: "2s ago",
-  },
-  {
-    Icon: IconTag,
-    tone: "text-amber bg-amber/12 ring-amber/30",
-    title: "Price Updated: $250.00",
-    meta: "Asset: #BK-2044",
-    at: "14s ago",
-  },
-  {
-    Icon: IconLayers,
-    tone: "text-mint bg-teal/12 ring-teal/30",
-    title: "Stock Mutation: +45 Units",
-    meta: "Warehouse: Seattle-01",
-    at: "1m ago",
-  },
-  {
-    Icon: IconDocs,
-    tone: "text-haze bg-panel-2 ring-line",
-    title: "Metadata Update: Trail King v2",
-    meta: "Editor: editor_03",
-    at: "2m ago",
-  },
-  {
-    Icon: IconUserX,
-    tone: "text-coral bg-coral/12 ring-coral/30",
-    title: "Session Terminated: User_44",
-    meta: "Reason: Timeout",
-    at: "5m ago",
-  },
-];
-
-function liveToRow(e: LiveEvent): Row {
-  const creado = e.kind === "creado";
-  return {
-    Icon: creado ? IconBox : IconTag,
-    tone: creado
-      ? "text-leaf bg-leaf/12 ring-leaf/30"
-      : "text-amber bg-amber/12 ring-amber/30",
-    title: creado
-      ? `Product Created: ${e.name}`
-      : `Price Updated: ${money.format(e.listPrice)}`,
-    meta: `#${e.productId} — ${e.name}`,
-    at: e.at,
-  };
-}
-
 /**
- * Panel "Recent Events" (Escenario C). Muestra los eventos reales del socket
- * encima; si aún no hay ninguno, cae a un set de demostración fiel al mockup.
+ * Panel "Recent Events" (Escenario C). Muestra ÚNICAMENTE eventos reales
+ * recibidos por el WebSocket (onProductAdded / onPriceChanged). Sin datos de
+ * relleno: si no ha llegado nada, muestra un estado vacío.
  */
 export function LiveFeed({ events }: LiveFeedProps) {
-  const live = events.map(liveToRow);
-  const rows = live.length > 0 ? [...live, ...DEMO].slice(0, 6) : DEMO;
-
   return (
     <Card className="flex h-full flex-col p-5">
       <div className="flex items-center justify-between">
         <h2 className="font-display text-lg font-bold text-ink">Recent Events</h2>
-        <span className="text-mute" aria-hidden="true">
-          •••
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="font-mono text-xs text-mute">{events.length}</span>
+          {events.length > 0 && (
+            <button
+              type="button"
+              onClick={() => liveStore.clear()}
+              aria-label="Limpiar historial de eventos"
+              title="Limpiar historial"
+              className="grid h-7 w-7 place-items-center rounded-md text-haze transition-colors hover:bg-coral/10 hover:text-coral focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
+            >
+              <IconTrash className="text-sm" />
+            </button>
+          )}
+        </div>
       </div>
 
-      <ul className="mt-4 flex-1 space-y-1">
-        {rows.map((r, i) => (
-          <li
-            key={`${r.title}-${i}`}
-            className={`flex items-start gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-panel-2 ${
-              i < live.length ? "slide-in" : ""
-            }`}
-          >
-            <span
-              className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg text-base ring-1 ring-inset ${r.tone}`}
-            >
-              <r.Icon />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-ink">{r.title}</p>
-              <p className="truncate text-xs text-mute">{r.meta}</p>
-            </div>
-            <time className="shrink-0 font-mono text-[0.7rem] text-mute">
-              {r.at}
-            </time>
-          </li>
-        ))}
-      </ul>
-
-      <Link
-        href="/tiempo-real"
-        className="mt-3 flex items-center justify-center gap-2 rounded-lg border border-line py-2.5 font-mono text-xs uppercase tracking-wider text-mint transition-colors hover:bg-panel-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal"
-      >
-        <IconHistory className="text-sm" />
-        View All History
-      </Link>
+      {events.length === 0 ? (
+        <div className="flex flex-1 flex-col items-center justify-center gap-2 py-10 text-center">
+          <span className="grid h-10 w-10 place-items-center rounded-lg bg-panel-2 text-mute ring-1 ring-line">
+            <IconBox />
+          </span>
+          <p className="text-sm text-haze">Esperando eventos del socket…</p>
+          <p className="max-w-[14rem] text-xs text-mute">
+            Crea un producto o cambia un precio en Admin para verlo aparecer aquí
+            en vivo.
+          </p>
+        </div>
+      ) : (
+        <ul className="mt-4 flex-1 space-y-1">
+          {events.map((e, i) => {
+            const creado = e.kind === "creado";
+            return (
+              <li
+                key={`${e.productId}-${e.at}-${i}`}
+                className="slide-in flex items-start gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-panel-2"
+              >
+                <span
+                  className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg text-base ring-1 ring-inset ${
+                    creado
+                      ? "text-leaf bg-leaf/12 ring-leaf/30"
+                      : "text-amber bg-amber/12 ring-amber/30"
+                  }`}
+                >
+                  {creado ? <IconBox /> : <IconTag />}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-ink">
+                    {creado
+                      ? `Producto creado: ${e.name}`
+                      : `Precio actualizado: ${money.format(e.listPrice)}`}
+                  </p>
+                  <p className="truncate text-xs text-mute">
+                    #{e.productId} — {e.name}
+                  </p>
+                </div>
+                <time className="shrink-0 font-mono text-[0.7rem] text-mute">
+                  {e.at}
+                </time>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </Card>
   );
 }

@@ -6,6 +6,10 @@ export interface Product {
   name: string;
   listPrice: number;
   category: string | null;
+  productNumber: string;
+  color: string | null;
+  modifiedDate: string; // ISO
+  sellEndDate: string | null; // si != null, ya no está a la venta
 }
 
 export interface CustomerSales {
