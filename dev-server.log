@@ -1,0 +1,48 @@
+
+> adventure-front@0.1.0 dev
+> next dev
+
+▲ Next.js 16.2.9 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.1.20:3000
+- Environments: .env.local
+✓ Ready in 629ms
+
+ GET /dashboard 200 in 1110ms (next.js: 640ms, application-code: 469ms)
+ GET /dashboard 200 in 1117ms (next.js: 998ms, application-code: 119ms)
+ GET /tiempo-real 200 in 119ms (next.js: 45ms, application-code: 74ms)
+ GET /tiempo-real 200 in 59ms (next.js: 6ms, application-code: 53ms)
+ GET /admin 200 in 112ms (next.js: 38ms, application-code: 74ms)
+ GET /admin 200 in 57ms (next.js: 8ms, application-code: 49ms)
+ GET /login 200 in 81ms (next.js: 35ms, application-code: 46ms)
+ GET /login 200 in 52ms (next.js: 5ms, application-code: 47ms)
+ GET / 200 in 140ms (next.js: 36ms, application-code: 104ms)
+ GET /productos 200 in 77ms (next.js: 34ms, application-code: 44ms)
+ GET /dashboard 200 in 51ms (next.js: 4ms, application-code: 46ms)
+ GET /tiempo-real 200 in 41ms (next.js: 3ms, application-code: 38ms)
+ GET /admin 200 in 39ms (next.js: 3ms, application-code: 36ms)
+ GET /login 200 in 35ms (next.js: 2ms, application-code: 33ms)
+ GET /productos 200 in 243ms (next.js: 21ms, application-code: 222ms)
+ GET / 200 in 143ms (next.js: 11ms, application-code: 132ms)
+ GET /productos 200 in 69ms (next.js: 7ms, application-code: 62ms)
+ GET / 200 in 87ms (next.js: 10ms, application-code: 77ms)
+ GET /productos 200 in 73ms (next.js: 10ms, application-code: 63ms)
+ GET /tiempo-real 200 in 76ms (next.js: 14ms, application-code: 63ms)
+ GET /admin 200 in 65ms (next.js: 10ms, application-code: 55ms)
+ GET / 200 in 94ms (next.js: 13ms, application-code: 81ms)
+ GET /productos 200 in 61ms (next.js: 12ms, application-code: 49ms)
+ GET /tiempo-real 200 in 72ms (next.js: 10ms, application-code: 62ms)
+ GET /admin 200 in 72ms (next.js: 15ms, application-code: 57ms)
+ GET / 200 in 82ms (next.js: 9ms, application-code: 73ms)
+ GET / 200 in 242ms (next.js: 9ms, application-code: 233ms)
+ GET /productos 200 in 61ms (next.js: 8ms, application-code: 53ms)
+ GET / 200 in 100ms (next.js: 7ms, application-code: 92ms)
+ GET / 200 in 261ms (next.js: 9ms, application-code: 252ms)
+ GET / 200 in 96ms (next.js: 4ms, application-code: 92ms)
+ GET / 200 in 248ms (next.js: 11ms, application-code: 237ms)
+ GET /productos 200 in 60ms (next.js: 8ms, application-code: 51ms)
+ GET /tiempo-real 200 in 56ms (next.js: 8ms, application-code: 48ms)
+ GET /admin 200 in 74ms (next.js: 25ms, application-code: 49ms)
+ GET /login 200 in 84ms (next.js: 24ms, application-code: 61ms)
+ GET /login 200 in 140ms (next.js: 7ms, application-code: 133ms)
+ GET /login 200 in 222ms (next.js: 44ms, application-code: 178ms)

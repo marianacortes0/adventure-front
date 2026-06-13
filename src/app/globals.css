@@ -1,26 +1,212 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ════════════════════════════════════════════════════════════════════
+   OCEANIC DATA STREAM — sistema de diseño (rediseño 2026)
+   Tema oscuro tipo terminal de telemetría. Identidad: flujo de datos
+   bajo el mar. Prohibido usar hex sueltos en componentes.
+   ════════════════════════════════════════════════════════════════════ */
+
+@theme {
+  /* ── Profundidades (fondos) ── */
+  --color-deep: #001716; /* fondo base de la app (lo más profundo) */
+  --color-abyss: #00100f; /* viñeta / pie / sombras */
+  --color-panel: #04201e; /* superficie de tarjetas */
+  --color-panel-2: #062a27; /* superficie elevada, hover, filas */
+  --color-line: #0e3f3a; /* bordes sutiles */
+  --color-line-2: #135e57; /* bordes activos / divisores marcados */
+
+  /* ── Aguamarina (acentos / datos) ── */
+  --color-teal: #14b8a6; /* PRIMARIO: botones, foco, enlaces activos */
+  --color-aqua: #2dd4bf; /* medio: gráficos, indicadores */
+  --color-mint: #5eead4; /* glow, acentos brillantes, líneas de chart */
+
+  /* ── Texto ── */
+  --color-ink: #d7efeb; /* texto principal */
+  --color-haze: #9cc6c0; /* texto secundario */
+  --color-mute: #5f8b85; /* texto terciario / labels apagados */
+
+  /* ── Estados ── */
+  --color-coral: #f87171; /* errores, desconectado, stock crítico */
+  --color-amber: #fbbf24; /* advertencias, "precio actualizado", low stock */
+  --color-leaf: #34d399; /* éxito, "in stock", conectado */
+
+  /* ── Tipografía (inyectada por next/font en el layout) ── */
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --font-mono: var(--font-mono);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
+  background-color: var(--color-deep);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  color: var(--color-ink);
+  /* Resplandor radial sutil de fondo (la "corriente" oceánica) */
+  background-color: var(--color-deep);
+  background-image:
+    radial-gradient(
+      120% 80% at 18% -10%,
+      rgba(20, 184, 166, 0.1),
+      transparent 60%
+    ),
+    radial-gradient(
+      90% 70% at 100% 0%,
+      rgba(45, 212, 191, 0.06),
+      transparent 55%
+    );
+  background-attachment: fixed;
+}
+
+/* Números tabulares: IDs, precios y horas alinean en columna */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Eyebrow técnico: label en mono, mayúsculas, tracking ancho (mockups) */
+.eyebrow {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.6875rem;
+  color: var(--color-mute);
+}
+
+/* ── Animaciones ──────────────────────────────────────────────────── */
+
+/* Pulso de glow para indicadores "conectado/activo" */
+@keyframes pulse-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.55);
+    opacity: 1;
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(45, 212, 191, 0);
+    opacity: 0.75;
+  }
+}
+.glow-dot {
+  animation: pulse-glow 1.8s ease-in-out infinite;
+}
+
+/* Trazo del gráfico de líneas: se "dibuja" al montar */
+@keyframes draw-line {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.draw-line {
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 1200;
+  animation: draw-line 1.8s ease-out forwards;
+}
+
+/* Aparición del área bajo la curva */
+@keyframes rise-area {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.rise-area {
+  animation: rise-area 1.6s ease-out forwards;
+}
+
+/* Entrada de eventos del feed (deslizan desde arriba) */
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.slide-in {
+  animation: slide-in 0.35s ease-out;
+}
+
+/* Shimmer de carga / skeleton */
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(94, 234, 212, 0.08),
+    transparent
+  );
+  animation: shimmer 1.4s infinite;
+}
+
+/* Flotación suave del botón de ayuda */
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+.float {
+  animation: float 3.5s ease-in-out infinite;
+}
+
+/* Barra creciendo (charts de barras) */
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.grow-x {
+  transform-origin: left;
+  animation: grow-x 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Respeta a quien reduce movimiento: nada de pulsos ni dibujos animados */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .draw-line {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Scrollbar acorde al tema (webkit) */
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-track {
+  background: var(--color-deep);
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--color-line);
+  border-radius: 9999px;
+  border: 2px solid var(--color-deep);
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--color-line-2);
 }

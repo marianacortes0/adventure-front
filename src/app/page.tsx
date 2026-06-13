@@ -1,65 +1,163 @@
-import Image from "next/image";
+import Link from "next/link";
+import { Card } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
+import { buttonStyle } from "@/components/ui/Button";
+import {
+  IconProducts,
+  IconActivity,
+  IconDashboard,
+  IconAdmin,
+  IconArrowRight,
+  IconSchema,
+  IconDocs,
+} from "@/components/ui/icons";
+import type { ReactElement, SVGProps } from "react";
+
+interface Scenario {
+  href: string;
+  tag: string;
+  variant: "teal" | "leaf" | "amber" | "coral";
+  title: string;
+  desc: string;
+  Icon: (p: SVGProps<SVGSVGElement>) => ReactElement;
+  chips: string[];
+  cta: string;
+  feature?: boolean;
+}
+
+const SCENARIOS: Scenario[] = [
+  {
+    href: "/productos",
+    tag: "Escenario A",
+    variant: "teal",
+    title: "Productos",
+    desc: "Gestión avanzada de catálogo con soporte para jerarquías complejas. Implementación optimizada mediante el DataLoader pattern y cursor-based pagination para rendimiento extremo en datasets masivos.",
+    Icon: IconProducts,
+    chips: ["Apollo Client", "Relay Specs", "DataLoader"],
+    cta: "Abrir catálogo",
+    feature: true,
+  },
+  {
+    href: "/tiempo-real",
+    tag: "Escenario C",
+    variant: "leaf",
+    title: "Real-time",
+    desc: "Suscripciones activas sobre WebSockets para telemetría en vivo y actualizaciones de inventario instantáneas sin polling manual.",
+    Icon: IconActivity,
+    chips: ["graphql-ws", "Subscriptions"],
+    cta: "Live Monitor",
+  },
+  {
+    href: "/dashboard",
+    tag: "Escenario B",
+    variant: "amber",
+    title: "Dashboard",
+    desc: "Visualización analítica utilizando agregaciones de GraphQL resueltas en una sola petición (patrón BFF): top de clientes por año.",
+    Icon: IconDashboard,
+    chips: ["BFF", "Single request"],
+    cta: "Ver analítica",
+  },
+  {
+    href: "/admin",
+    tag: "Escenario D",
+    variant: "coral",
+    title: "Admin Control",
+    desc: "Interfaz de administración de alto privilegio. Mutaciones atómicas, RBAC (Role-Based Access Control) integrado en fragmentos de GraphQL y auditoría de cambios.",
+    Icon: IconAdmin,
+    chips: ["JWT", "RBAC", "Mutations"],
+    cta: "Entrar al panel",
+  },
+];
+
+function ScenarioCard({ s }: { s: Scenario }) {
+  return (
+    <Link
+      href={s.href}
+      className={`group flex flex-col rounded-xl ${
+        s.feature ? "sm:row-span-2" : ""
+      } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal`}
+    >
+      <Card
+        className="flex h-full flex-col p-6 transition-colors group-hover:border-teal/40 group-hover:bg-panel-2/80"
+        glow={s.feature}
+      >
+        <div className="flex items-start justify-between">
+          <Badge variant={s.variant} mono dot>
+            {s.tag}
+          </Badge>
+          <span className="grid h-11 w-11 place-items-center rounded-lg bg-panel-2 text-xl text-mint ring-1 ring-line">
+            <s.Icon />
+          </span>
+        </div>
+
+        <h2 className="mt-5 font-display text-2xl font-bold text-ink">
+          {s.title}
+        </h2>
+        <p className="mt-2 flex-1 text-sm leading-relaxed text-haze">
+          {s.desc}
+        </p>
+
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          {s.chips.map((c) => (
+            <span
+              key={c}
+              className="rounded-md bg-panel-2 px-2 py-1 font-mono text-[0.65rem] uppercase tracking-wider text-mute ring-1 ring-line"
+            >
+              {c}
+            </span>
+          ))}
+        </div>
+
+        <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-mint">
+          {s.cta}
+          <IconArrowRight className="text-base transition-transform group-hover:translate-x-1" />
+        </span>
+      </Card>
+    </Link>
+  );
+}
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="mx-auto max-w-6xl space-y-8">
+      {/* Hero */}
+      <section className="relative overflow-hidden rounded-2xl border border-line bg-panel/60 p-8 sm:p-10">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-teal/10 blur-3xl"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+        <Badge variant="leaf" mono dot pulse>
+          System Online
+        </Badge>
+        <h1 className="mt-4 font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
+          AdventureWorks{" "}
+          <span className="bg-gradient-to-r from-teal to-mint bg-clip-text text-transparent">
+            GraphQL
+          </span>
+        </h1>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-haze sm:text-base">
+          Front-end en capas (services → hooks → components → pages) sobre Apollo
+          Client. Implementación robusta de esquemas empresariales escalables con
+          gestión de estado reactiva.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link href="/productos" className={buttonStyle.primary}>
+            <IconSchema className="text-base" />
+            Explorar Schema
+          </Link>
+          <Link href="/dashboard" className={buttonStyle.outline}>
+            <IconDocs className="text-base" />
+            Ver Docs
+          </Link>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </section>
+
+      {/* Escenarios */}
+      <section className="grid auto-rows-min gap-4 sm:grid-cols-2">
+        {SCENARIOS.map((s) => (
+          <ScenarioCard key={s.href} s={s} />
+        ))}
+      </section>
     </div>
   );
 }
